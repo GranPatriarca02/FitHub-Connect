@@ -74,8 +74,15 @@ function SubscriberCard({ subscriber, onOpenPlan, onOpenChat }) {
           activeOpacity={0.85}
           onPress={() => onOpenPlan(subscriber)}
         >
-          <MaterialCommunityIcons name="clipboard-list-outline" size={18} color="#fff" />
-          <Text style={styles.actionBtnPrimaryText}>Plan de Entrenamiento</Text>
+          <MaterialCommunityIcons name="clipboard-list-outline" size={16} color="#fff" />
+          <Text
+            style={styles.actionBtnPrimaryText}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            Plan de Entrenamiento
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -83,8 +90,15 @@ function SubscriberCard({ subscriber, onOpenPlan, onOpenChat }) {
           activeOpacity={0.85}
           onPress={() => onOpenChat(subscriber)}
         >
-          <Ionicons name="chatbubble-ellipses-outline" size={18} color={theme.textBrand} />
-          <Text style={styles.actionBtnSecondaryText}>Mensajes</Text>
+          <Ionicons name="chatbubble-ellipses-outline" size={16} color={theme.textBrand} />
+          <Text
+            style={styles.actionBtnSecondaryText}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.8}
+          >
+            Mensajes
+          </Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -315,7 +329,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 10,
+    paddingHorizontal: 8,
     borderRadius: 10,
+    overflow: 'hidden',
   },
   actionBtnPrimary: {
     backgroundColor: theme.brand,
@@ -323,9 +339,10 @@ const styles = StyleSheet.create({
   },
   actionBtnPrimaryText: {
     color: '#fff',
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
     marginLeft: 6,
+    flexShrink: 1,
   },
   actionBtnSecondary: {
     backgroundColor: 'transparent',
@@ -335,9 +352,10 @@ const styles = StyleSheet.create({
   },
   actionBtnSecondaryText: {
     color: theme.textBrand,
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '700',
     marginLeft: 6,
+    flexShrink: 1,
   },
 
   // Estado vacío

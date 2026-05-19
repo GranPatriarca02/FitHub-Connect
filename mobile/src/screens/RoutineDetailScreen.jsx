@@ -243,7 +243,12 @@ export default function RoutineDetailScreen({ route, navigation }) {
                  />
               </View>
 
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterRow}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.filterRow}
+                contentContainerStyle={styles.filterRowContent}
+              >
                  {GRUPOS.map(g => (
                    <TouchableOpacity
                       key={g}
@@ -432,8 +437,19 @@ const styles = StyleSheet.create({
   modalTitle: { color: '#fff', fontSize: 20, fontWeight: '800' },
   searchBarWrap: { flexDirection: 'row', alignItems: 'center', backgroundColor: theme.bgPrimary, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 12, marginBottom: 16, borderWidth: 1, borderColor: theme.borderDefault },
   searchField: { flex: 1, color: '#fff', fontSize: 15 },
-  filterRow: { flexDirection: 'row', marginBottom: 20 },
-  filterChip: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: theme.bgPrimary, marginRight: 8, borderWidth: 1, borderColor: theme.borderDefault },
+  filterRow: { marginBottom: 20, flexGrow: 0, flexShrink: 0 },
+  filterRowContent: { alignItems: 'center', paddingRight: 8 },
+  filterChip: {
+    height: 36,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    backgroundColor: theme.bgPrimary,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: theme.borderDefault,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   filterChipActive: { backgroundColor: theme.brand, borderColor: theme.brand },
   filterChipText: { color: theme.textBody, fontSize: 12, fontWeight: '700' },
   catalogItem: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: theme.borderDefault },
