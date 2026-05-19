@@ -5,7 +5,12 @@ import { Ionicons } from '@expo/vector-icons';
 import AppLayout, { theme } from './AppLayout';
 import { getChatHistory, getMyContacts, markChatAsRead } from '../api';
 
-const WS_URL = process.env.EXPO_PUBLIC_WS_URL;
+// Si no se define EXPO_PUBLIC_WS_URL, lo derivamos del API_URL
+// reemplazando http(s) por ws(s). Así el chat sigue funcionando aunque
+// solo esté configurada la variable de la API.
+const WS_URL =
+    process.env.EXPO_PUBLIC_WS_URL ||
+    (process.env.EXPO_PUBLIC_API_URL || '').replace(/^http/i, 'ws');
 
 const ChatRoom = ({ route, navigation }) => {
     const { trainerId, trainerName } = route.params || {};

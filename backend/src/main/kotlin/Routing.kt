@@ -38,6 +38,9 @@ fun Application.configureRouting() {
     // URL del Frontend para redirecciones tras el pago
     val env = io.github.cdimascio.dotenv.dotenv { ignoreIfMissing = true }
     val frontendUrl = env["FRONTEND_URL"] ?: System.getenv("FRONTEND_URL") ?: "http://localhost:8081"
+    val stripePublishableKey = env["STRIPE_PUBLISHABLE_KEY"]
+        ?: System.getenv("STRIPE_PUBLISHABLE_KEY")
+        ?: ""
 
     routing {
         // Registro de rutas de la API
@@ -54,6 +57,13 @@ fun Application.configureRouting() {
 
         get("/") {
             call.respondText("FitHub Connect API v0.1")
+        }
+
+        // Devuelve la publishable key al cliente Stripe.
+        // Es información pública (publishable key) — se puede exponer sin auth.
+        // Centraliza la configuración en backend/.env para no duplicar valores.
+        get("/config/stripe") {
+            call.respond(mapOf("publishableKey" to stripePublishableKey))
         }
 
         // --- LÓGICA DE WEBSOCKET PARA CHAT ---

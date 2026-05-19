@@ -156,15 +156,14 @@ export default function SubscribersListScreen({ navigation }) {
     });
   };
 
-  // Handler: abrir chat. Por ahora solo dejamos placeholder visual
-  // ya que la integración del chat la realiza otro miembro del equipo.
+  // Handler: abrir chat con el suscriptor.
+  // ChatRoom usa los params `trainerId` / `trainerName` como
+  // "id y nombre del interlocutor", independientemente del rol.
   const handleOpenChat = (subscriber) => {
-    // eslint-disable-next-line no-console
-    console.log('[Chat - En desarrollo] Abrir chat con suscriptor:', subscriber);
-    Alert.alert(
-      'Chat en desarrollo',
-      `La mensajería privada con ${subscriber.name} estará disponible próximamente.`
-    );
+    navigation.navigate('ChatRoom', {
+      trainerId: subscriber.id,
+      trainerName: subscriber.name,
+    });
   };
 
   return (
