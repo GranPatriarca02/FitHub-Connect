@@ -206,7 +206,7 @@ El webhook es el aviso que Stripe envía al backend cuando se completa un pago. 
 3. En otra terminal, inicia el reenvío local:
 
 ```bash
-stripe listen --forward-to localhost:8080/bookings/webhook
+stripe listen --events payment_intent.succeeded,checkout.session.completed --forward-to localhost:8080/bookings/webhook
 ```
 
 4. El CLI mostrará un secreto de firma que empieza por `whsec_`. Cópialo en `STRIPE_WEBHOOK_SECRET` de `backend/.env` y reinicia el backend.
