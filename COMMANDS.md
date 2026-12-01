@@ -11,17 +11,21 @@
 
 ---
 
-## Setup rapido en un PC nuevo
+## Setup rapido en Linux
 
-```powershell
-git clone https://github.com/TU_USUARIO/FitHub-Connect.git
+Requisitos: Git, Java JDK 21 o superior y Node.js 18 o superior (npm viene incluido).
+
+Clona el repositorio y ejecuta el setup:
+
+```bash
+git clone https://github.com/GranPatriarca02/FitHub-Connect.git
 cd FitHub-Connect
-
-# ejecutar el script de setup automatico
-.\setup.ps1
+bash setup.sh
 ```
 
-Despues del setup hay que editar `backend/.env` y meter la contrasena real de Supabase.
+El script comprueba las herramientas, crea `backend/.env` y `mobile/.env` desde sus ejemplos si no existen e instala las dependencias de la app. No sobrescribe archivos `.env` existentes.
+
+Antes de arrancar, edita `backend/.env` y configura la URL, el usuario y la contrasena de PostgreSQL/Supabase. Para mantener los pagos, configura `STRIPE_SECRET_KEY` y `STRIPE_PUBLISHABLE_KEY`; configura `STRIPE_WEBHOOK_SECRET` si vas a probar la confirmacion de pagos mediante webhook. Brevo solo se usa en el envio actual de emails de verificacion: puedes dejarlo pendiente si no necesitas ese flujo mientras decides como reemplazar las notificaciones. Esto no afecta a Stripe.
 
 ---
 
@@ -29,17 +33,17 @@ Despues del setup hay que editar `backend/.env` y meter la contrasena real de Su
 
 Los comandos del backend se ejecutan desde la carpeta `backend/`.
 
-```powershell
+```bash
 cd backend
 ```
 
 | Comando                   | Para que sirve                                                                              |
 | ------------------------- | ------------------------------------------------------------------------------------------- |
-| `.\gradlew run`           | Arranca el servidor en http://localhost:8080. La primera vez crea las tablas en Supabase.   |
-| `.\gradlew build -x test` | Compila el proyecto sin pasar los tests. Sirve para comprobar que no hay errores de codigo. |
-| `.\gradlew build`         | Compila y ejecuta los tests.                                                                |
-| `.\gradlew clean`         | Borra los archivos compilados de la carpeta build/.                                         |
-| `.\gradlew wrapper`       | Regenera el Gradle Wrapper si se pierde el gradle-wrapper.jar.                              |
+| `./gradlew run`           | Arranca el servidor en http://localhost:8080. La primera vez crea las tablas en Supabase.   |
+| `./gradlew build -x test` | Compila el proyecto sin pasar los tests. Sirve para comprobar que no hay errores de codigo. |
+| `./gradlew build`         | Compila y ejecuta los tests.                                                                |
+| `./gradlew clean`         | Borra los archivos compilados de la carpeta build/.                                         |
+| `./gradlew wrapper`       | Regenera el Gradle Wrapper si se pierde el gradle-wrapper.jar.                              |
 
 ### Endpoints de la API
 
@@ -107,31 +111,31 @@ Ejemplo de respuesta de GET `/monitors/1`:
 
 Los comandos del frontend se ejecutan desde la carpeta `mobile/`.
 
-```powershell
+```bash
 cd mobile
 ```
 
 | Comando                    | Para que sirve                                                                          |
 | -------------------------- | --------------------------------------------------------------------------------------- |
-| `npm install`              | Instala todas las dependencias del proyecto.                                            |
-| `npm start`                | Arranca el servidor de desarrollo apuntando al **Backend en Local** (`.env`).           |
-| `npm run start:prod`       | Arranca el servidor apuntando al **Backend de Produccion en Webdock**.                  |
-| `npm run start:prod -- -c` | Arranca el servidor apuntando al **Backend de Produccion en Webdock** y borra la cache. |
+| `npm ci`                   | Instala las dependencias exactamente como aparecen en `package-lock.json`.             |
+| `npm start`                | Arranca el servidor de desarrollo apuntando al backend local (`.env`).                 |
+| `npm run start:prod`       | Arranca el servidor apuntando al backend de produccion en Webdock.                      |
+| `npm run start:prod -- -c` | Arranca el servidor de produccion y borra la cache.                                     |
 | `npx expo start --android` | Abre directamente en el emulador de Android.                                            |
 | `npx expo start --ios`     | Abre en el simulador de iOS (solo funciona en Mac).                                     |
 | `npx expo start --web`     | Abre en el navegador.                                                                   |
 
 ### Diferencia entre npm y npx
 
-- **`npm` (Node Package Manager)**: Sirve para instalar y gestionar dependencias. Cuando haces `npm install`, guarda las librerias en tu proyecto. Tambien sirve para lanzar scripts ya definidos en tu archivo `package.json` (ejemplo: `npm start`).
+- **`npm` (Node Package Manager)**: Sirve para instalar y gestionar dependencias. En este proyecto, `npm ci` instala las versiones de `package-lock.json`. Tambien permite lanzar scripts del `package.json` (ejemplo: `npm start`).
 - **`npx` (Node Package Execute)**: Sirve para **ejecutar** herramientas que forman parte de tus dependencias directas o bajarlas al vuelo. Por ejemplo, `npx expo` garantiza que estas ejecutando la herramienta de Expo que este proyecto especifico necesita, sin instalar versiones globales en tu PC.
 
 ### Cambiar entre Entorno Local y Produccion
 
 El proyecto movil usa variables de entorno con el prefijo `EXPO_PUBLIC_` que Expo lee automaticamente.
 
-- `mobile/.env` → contiene `EXPO_PUBLIC_API_URL=http://localhost:8080` (entorno local)
-- `mobile/.env.produccion` → contiene `EXPO_PUBLIC_API_URL=https://fithub.vps.webdock.cloud` (produccion)
+- `mobile/.env` → se crea desde `.env.example` y apunta a `http://localhost:8080` (entorno local)
+- Produccion → `npm run start:prod` establece la URL de Webdock al arrancar Expo.
 
 #### Escenario A: Probar con el Servidor Webdock (Recomendado para la presentacion)
 
@@ -145,11 +149,11 @@ El servidor ya esta encendido 24/7. **Solo necesitas ejecutar el frontend**.
 
 Necesitas arrancar **las dos cosas** (Backend y Frontend).
 
-1. Abre un terminal en `backend/` y arranca con `.\gradlew run`
+1. Abre un terminal en `backend/` y arranca con `./gradlew run`
 2. Abre otro terminal en `mobile/` y arranca con `npm start`
    _(El movil hablara con el backend de tu ordenador)_
 
-> **Nota para el Escenario B:** Si pruebas con un movil fisico en local, cambia `localhost` en `mobile/.env` por la IP de tu PC en el WiFi (ej: `192.168.1.56:8080`).
+> **Nota para el Escenario B:** En navegador, `localhost` sirve para el backend local. En el emulador Android usa `http://10.0.2.2:8080`; en un movil fisico usa la IP de tu PC en el WiFi (ej.: `http://192.168.1.56:8080`). Cambia la URL en `mobile/.env` segun donde ejecutes la app.
 
 ---
 
@@ -192,9 +196,9 @@ FitHub-Connect/
 │   │   ├── api.js              # Modulo centralizado de llamadas HTTP
 │   │   └── screens/            # Pantallas (Login, Home, MonitorList, MonitorDetail)
 │   ├── .env                    # Variables de entorno local
-│   ├── .env.produccion         # Variables de entorno produccion
+│   ├── .env.example            # Plantilla con URL del backend local
 │   └── package.json            # Dependencias y scripts
-├── setup.ps1                   # Script de setup automatico
+├── setup.sh                    # Setup para Linux
 ├── COMMANDS.md                 # Esta guia
 └── .gitignore                  # Archivos ignorados por Git
 ```
@@ -209,9 +213,9 @@ El backend esta desplegado en un servidor VPS de Webdock. La API es accesible de
 - **IP del servidor**: `92.113.147.5`
 - **Usuario SSH**: `admin`
 
-Para conectarse al servidor y gestionarlo, abre una terminal de Windows y ejecuta:
+Para conectarse al servidor y gestionarlo, ejecuta desde una terminal:
 
-```powershell
+```bash
 ssh admin@fithub.vps.webdock.cloud
 ```
 
@@ -235,14 +239,14 @@ Si haces cambios en el codigo del backend (por ejemplo, anades una tabla nueva) 
 1. **En tu ordenador (en la carpeta `backend`):**
    Crea el archivo ejecutable nuevo:
 
-   ```powershell
-   .\gradlew clean shadowJar
+   ```bash
+   ./gradlew clean shadowJar
    ```
 
 2. **Sube el archivo al servidor:**
 
-   ```powershell
-   scp build\libs\ktor-backend-all.jar admin@fithub.vps.webdock.cloud:/home/admin/
+   ```bash
+   scp build/libs/ktor-backend-all.jar admin@fithub.vps.webdock.cloud:/home/admin/
    ```
 
 3. **En el servidor (conectado por SSH):**
