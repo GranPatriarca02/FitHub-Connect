@@ -2,9 +2,11 @@
   "name": "mobile",
   "version": "1.0.0",
   "main": "index.js",
+  "engines": {
+    "node": ">=20.19.4"
+  },
   "scripts": {
     "start": "expo start",
-    "start:prod": "EXPO_PUBLIC_API_URL=https://fithub.vps.webdock.cloud expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web"

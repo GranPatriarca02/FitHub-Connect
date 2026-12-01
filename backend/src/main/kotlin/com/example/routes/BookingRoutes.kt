@@ -143,10 +143,10 @@ fun Application.bookingRoutes() {
 
     // 2. CONFIGURACIÓN CRÍTICA: Asignamos la clave secreta de Stripe globalmente
     // Esto soluciona el error "No API key provided"
-    Stripe.apiKey = env["STRIPE_SECRET_KEY"] ?: System.getenv("STRIPE_SECRET_KEY") ?: "sk_test_tu_clave_aqui"
+    Stripe.apiKey = env["STRIPE_SECRET_KEY"] ?: System.getenv("STRIPE_SECRET_KEY") ?: ""
 
     // 3. URL del frontend para los redirects de Stripe Checkout
-    val frontendUrl = env["FRONTEND_URL"] ?: System.getenv("FRONTEND_URL") ?: "https://fithub.vps.webdock.cloud"
+    val frontendUrl = env["FRONTEND_URL"] ?: System.getenv("FRONTEND_URL") ?: "http://localhost:8081"
 
     routing {
         // --- 1. CREAR RESERVA (Nativo) ---

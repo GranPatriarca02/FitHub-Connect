@@ -102,14 +102,11 @@ Para el funcionamiento de la aplicación, hemos seleccionado herramientas que so
   - **Por qué lo elegimos**: La configuración de entornos nativos suele presentar una alta complejidad técnica. Expo nos permite probar la app directamente en nuestro móvil con un código QR, lo que nos ha ahorrado mucho tiempo de configuración.
   - **Cómo lo usamos**: Usamos sus librerías para cosas como la cámara o el almacenamiento. Con el servicio EAS, podemos generar el archivo instalable (APK) sin complicaciones.
 
-- **Webdock (Servidor para el Backend)**:
-  - **Por qué lo elegimos**: Necesitábamos un sitio donde subir nuestro backend de Kotlin. Webdock es un VPS económico y sencillo de usar que nos deja instalar Java y tener el servidor funcionando las 24 horas.
-
 - **Stripe (Pagos)**:
   - **Por qué lo elegimos**: Es la forma más conocida de integrar pagos en una app. Lo mejor es que ellos se encargan de la seguridad de las tarjetas, así nosotros no tenemos que preocuparnos por guardar datos bancarios, reduciendo el riesgo legal y técnico del proyecto.
 
-- **Brevo (Emails)**:
-  - **Por qué lo elegimos**: Necesitábamos una forma de mandar correos de validación al registrarse y avisos de reservas. Brevo es fácil de configurar con SMTP y nos permite mandar cientos de correos al día gratis, lo cual es perfecto para este proyecto.
+- **Desarrollo local**:
+  - El backend se ejecuta en el equipo de desarrollo, se conecta a Supabase y usa Stripe en modo de pruebas.
 
 #### 6.1.3 Cómo está organizada la App (Arquitectura)
 
@@ -319,7 +316,7 @@ Aunque el enfoque principal es la movilidad, la solución es compatible con dive
 
 1. **Móvil (Android e iOS)**: Es donde mejor funciona. Al usar React Native, la app se siente rápida y "natural" tanto en móviles Android como en iPhones.
 2. **Web**: Gracias a Expo, también se puede abrir desde un navegador en el ordenador. Esto permite la consulta de rutinas y gestión de perfiles desde estaciones de trabajo fijas.
-3. **El Servidor**: El programa que controla todo (el backend) puede funcionar en cualquier servidor Linux, como el que tenemos alquilado en Webdock.
+3. **El Servidor**: El backend se ejecuta localmente durante el desarrollo y se conecta a Supabase para guardar los datos.
 
 ### 6.5 Cómo va de rápida la App (Rendimiento)
 
@@ -336,14 +333,14 @@ Hemos dividido el trabajo en 4 etapas principales durante estos meses:
 1. **Pensar y diseñar**: Decidir qué iba a hacer la app, cómo iba a ser la base de datos y dibujar las pantallas.
 2. **Desarrollo del Backend**: Implementación del núcleo del sistema y su integración con la base de datos y servicios de mensajería.
 3. **Hacer la app**: Montar todas las pantallas del móvil, conectarlas con el servidor y poner los pagos con Stripe.
-4. **Validación y Despliegue**: Pruebas de calidad, despliegue del servidor en un entorno de producción real (Webdock) y verificación final.
+4. **Validación local**: Pruebas de calidad y verificación del backend y la app en el entorno de desarrollo.
 
 ### 6.7 Mantenimiento y Despliegue
 
 Para que la app esté siempre funcionando, hemos pensado en un plan de mantenimiento sencillo:
 
-1. **El Servidor**: Subimos el programa al VPS de Webdock. Si alguna vez se cae, podemos reiniciarlo fácilmente desde su panel de control.
-2. **La Base de Datos**: Como usamos Supabase, no tenemos que preocuparnos de que se rompa el disco duro del servidor, porque ellos se encargan de que los datos estén seguros.
+1. **El Backend**: Se inicia desde el equipo local con Gradle.
+2. **La Base de Datos**: Como usamos Supabase, no tenemos que gestionar un servidor PostgreSQL local.
 3. **Actualizaciones**: Si queremos cambiar algo en la app móvil, usamos Expo para generar una nueva versión y que los usuarios se la puedan descargar.
 
 ### 6.8 Pruebas
@@ -586,7 +583,6 @@ Durante el desarrollo han surgido diversos desafíos técnicos que han requerido
 - **Conflictos de versiones**: La gestión de dependencias presentó desafíos significativos. Las incompatibilidades entre versiones de Node, Gradle y librerías de Expo requirieron un análisis exhaustivo de los registros de error y un control estricto de las actualizaciones de paquetes.
 - **Navegación y Flujos (Routing)**: La configuración de flujos de navegación complejos, como la redirección condicional basada en el estado de autenticación, supuso un reto para garantizar una experiencia de usuario sin bloqueos y con una gestión de historial coherente.
 - **Consistencia Visual Multiplataforma**: Se identificaron disparidades visuales entre Android e iOS, especialmente en la gestión de áreas seguras (Safe Areas) y elementos específicos del hardware como el "notch". Se implementaron ajustes de estilo condicionales para asegurar la homogeneidad visual en ambos sistemas.
-- **Integración con Brevo**: La implementación del servicio de mensajería presentó retos técnicos relacionados con la configuración de puertos SMTP y autenticación de API para asegurar la correcta entrega de correos electrónicos.
 - **Diseño Responsive**: Que los botones y textos se vieran bien tanto en un móvil pequeño como en una tablet nos dio mucho trabajo con NativeWind, pero al final conseguimos que la app sea cómoda de usar en cualquier pantalla.
 
 ---
@@ -595,7 +591,7 @@ Durante el desarrollo han surgido diversos desafíos técnicos que han requerido
 
 ### 8.1 Para Clientes (Member/Premium)
 
-1. **Registro**: Introduce tus datos y confirma el email. Sin la confirmación, no podrás acceder a las funciones de reserva.
+1. **Registro**: Introduce tus datos. En el entorno local, si no hay un proveedor de correo configurado, la cuenta queda verificada automáticamente.
 2. **Búsqueda**: Utiliza los filtros superiores para encontrar un entrenador especializado en lo que necesitas.
 3. **Reserva**: Elige una hora verde (disponible). Las rojas ya están ocupadas por otros usuarios.
 4. **Pago y Planes**: Puedes pagar sesiones sueltas o elegir la **Suscripción a Monitor** para tener acceso ilimitado a un entrenador específico. Una vez confirmado el pago, las horas de reserva te aparecerán como gratuitas.

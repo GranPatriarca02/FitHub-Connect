@@ -17,20 +17,22 @@ FitHub-Connect/
 ## Requisitos
 
 - Java JDK 21 o superior (o usar el JBR de Android Studio)
-- Node.js 18 o superior
+- Node.js 20.19.4 o superior
 - Git
 
 ## Configuracion rapida
 
 ### Configuracion en Linux
 
-Con Git, Java JDK 21+ y Node.js 18+ instalados, clona el repositorio y ejecuta el setup:
+Con Git, Java JDK 21+ y Node.js 20.19.4+ instalados, clona el repositorio y ejecuta el setup:
 
 ```bash
 git clone https://github.com/GranPatriarca02/FitHub-Connect.git
 cd FitHub-Connect
 bash setup.sh
 ```
+
+Se recomienda Node 22. Si usas `fnm`, ejecuta `fnm install && fnm use` desde la carpeta del proyecto para leer la versión de `.nvmrc`.
 
 El script comprueba Java, Node.js y npm, crea los archivos `.env` desde sus ejemplos si no existen e instala las dependencias de la app movil.
 

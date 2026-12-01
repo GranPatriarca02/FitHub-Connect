@@ -7,11 +7,10 @@ import io.github.cdimascio.dotenv.dotenv // Importamos la librería
 import java.math.BigDecimal
 
 object PaymentService {
-    private val dotenv = dotenv() // Inicializamos dotenv
+    private val dotenv = dotenv { ignoreIfMissing = true }
 
     init {
-        // Clave Stripie: https://dashboard.stripe.com
-        Stripe.apiKey = dotenv["STRIPE_SECRET_KEY"]
+        Stripe.apiKey = dotenv["STRIPE_SECRET_KEY"] ?: System.getenv("STRIPE_SECRET_KEY") ?: ""
     }
 
     fun createPaymentIntent(amount: BigDecimal, bookingId: Int, userId: Int): PaymentIntent {

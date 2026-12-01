@@ -202,12 +202,25 @@ object DatabaseFactory {
             ignoreIfMissing = true
         }
 
-        // Configuración de conexión
-        config.jdbcUrl = dotenv["JDBC_DATABASE_URL"] ?: System.getenv("JDBC_DATABASE_URL") ?: "jdbc:postgresql://aws-1-eu-west-3.pooler.supabase.com:5432/postgres"
-        config.username = dotenv["JDBC_DATABASE_USERNAME"] ?: System.getenv("JDBC_DATABASE_USERNAME") ?: "postgres.faorfurslbzfgbbxmbrt"
-        config.password = dotenv["JDBC_DATABASE_PASSWORD"] ?: System.getenv("JDBC_DATABASE_PASSWORD") ?: ""
+        val jdbcUrl = dotenv["JDBC_DATABASE_URL"] ?: System.getenv("JDBC_DATABASE_URL").orEmpty()
+        val username = dotenv["JDBC_DATABASE_USERNAME"] ?: System.getenv("JDBC_DATABASE_USERNAME").orEmpty()
+        val password = dotenv["JDBC_DATABASE_PASSWORD"] ?: System.getenv("JDBC_DATABASE_PASSWORD").orEmpty()
+
+        require(jdbcUrl.isNotBlank() && !jdbcUrl.contains("tu-vps.com") && !jdbcUrl.contains("<")) {
+            "Configura JDBC_DATABASE_URL en backend/.env con la URL de tu proyecto Supabase."
+        }
+        require(username.isNotBlank() && !username.startsWith("tu_") && !username.contains("<")) {
+            "Configura JDBC_DATABASE_USERNAME en backend/.env con el usuario de Supabase."
+        }
+        require(password.isNotBlank() && !password.startsWith("tu_") && !password.contains("<")) {
+            "Configura JDBC_DATABASE_PASSWORD en backend/.env con la contraseña de Supabase."
+        }
+
+        config.jdbcUrl = jdbcUrl
+        config.username = username
+        config.password = password
         // Ajustes del pool para no saturar la conexión de Supabase
-        config.maximumPoolSize = System.getenv("JDBC_MAX_POOL_SIZE")?.toIntOrNull() ?: 3
+        config.maximumPoolSize = (dotenv["JDBC_MAX_POOL_SIZE"] ?: System.getenv("JDBC_MAX_POOL_SIZE"))?.toIntOrNull() ?: 3
         config.isAutoCommit = false
         config.transactionIsolation = "TRANSACTION_REPEATABLE_READ"
         config.validate()

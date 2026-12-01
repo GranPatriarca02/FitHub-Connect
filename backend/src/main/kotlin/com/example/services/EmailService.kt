@@ -5,15 +5,18 @@ import org.apache.commons.mail.HtmlEmail
 import io.github.cdimascio.dotenv.dotenv
 
 object EmailService {
-    // Cargamos el .env una sola vez para todo el objeto
     private val config = dotenv { ignoreIfMissing = true }
+    private val apiKey = config["BREVO_SMTP_KEY"].orEmpty()
+    private val sender = config["EMAIL_FROM"].orEmpty()
+    private val userAccount = config["BREVO_LOGIN"].orEmpty()
+
+    val isConfigured = apiKey.isNotBlank() && !apiKey.startsWith("tu_") &&
+        sender.isNotBlank() && userAccount.isNotBlank() && !userAccount.startsWith("tu_")
 
     fun sendVerificationEmail(targetEmail: String, verificationToken: String) {
-        // Sacamos las credenciales del entorno al .env
-        val apiKey = config["BREVO_SMTP_KEY"]
-        val sender = config["EMAIL_FROM"]
-        val userAccount = config["BREVO_LOGIN"]
-        val baseUrl = config["BACKEND_URL"] ?: "http://192.168.1.131:8080"
+        if (!isConfigured) return
+
+        val baseUrl = config["BACKEND_URL"] ?: "http://localhost:8080"
 
         println("----- PROCESANDO ENVÍO -----")
         println("Remitente: $sender")

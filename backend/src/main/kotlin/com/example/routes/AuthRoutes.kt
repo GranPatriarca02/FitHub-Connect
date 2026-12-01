@@ -76,8 +76,8 @@ fun Application.authRoutes() {
             if (existente != null) {
                 return@post call.respond(HttpStatusCode.Conflict, mapOf("error" to "Ya existe una cuenta con el email que has indicado."))
             }
-            // Generamos la llave para el registro
-            val verificationToken = UUID.randomUUID().toString()
+            val emailVerificationEnabled = EmailService.isConfigured
+            val verificationToken = if (emailVerificationEnabled) UUID.randomUUID().toString() else null
             
            // 3. Crear Usuario y, si es monitor, su perfil profesional
             val user = transaction {
@@ -86,8 +86,7 @@ fun Application.authRoutes() {
                     email = body.email
                     passwordHash = hashPassword(body.password)
                     this.role = role
-                    // Guardamos la llave y marcamos como falso
-                    this.isVerified = false
+                    this.isVerified = !emailVerificationEnabled
                     this.verificationToken = verificationToken
                 }
 
@@ -103,12 +102,18 @@ fun Application.authRoutes() {
                 newUser
             }
 
-            // Lanzamos el envio de email en segundo plano para no bloquear la respuesta al usuario
-            kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
-                EmailService.sendVerificationEmail(user.email, verificationToken)
+            if (verificationToken != null) {
+                kotlinx.coroutines.GlobalScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    EmailService.sendVerificationEmail(user.email, verificationToken)
+                }
             }
             
-            call.respond(HttpStatusCode.Created, mapOf("message" to "Has registrado tu cuenta, verifica tu correo electronico para activar tu cuenta"))
+            val message = if (emailVerificationEnabled) {
+                "Has registrado tu cuenta, verifica tu correo electronico para activarla"
+            } else {
+                "Cuenta creada. La verificacion por correo esta desactivada en este entorno local"
+            }
+            call.respond(HttpStatusCode.Created, mapOf("message" to message))
         }
 
         // Validación EMAIL
