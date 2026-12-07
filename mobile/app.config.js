@@ -7,7 +7,7 @@ export default ({ config }) => {
         name: "FitHub Connect", // El nombre que verás en el móvil
         slug: "fithub-connect", // El identificador para la URL de Expo
         extra: {
-            backendUrl: process.env.BACKEND_URL,
+            backendUrl: process.env.EXPO_PUBLIC_API_URL,
         },
     };
 };
